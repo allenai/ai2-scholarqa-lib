@@ -12,7 +12,7 @@ from langsmith import traceable
 from difflib import SequenceMatcher
 
 from scholarqa.config.config_setup import LogsConfig
-from scholarqa.llms.constants import CostAwareLLMResult, CLAUDE_4_SONNET, CLAUDE_37_SONNET, GPT_5_CHAT, STATUS_SYNTHESIS
+from scholarqa.llms.constants import CostAwareLLMResult, CLAUDE_46_SONNET, GPT_5_CHAT, STATUS_SYNTHESIS
 from scholarqa.llms.litellm_helper import CostAwareLLMCaller, CostReportingArgs
 from scholarqa.llms.prompts import SYSTEM_PROMPT_QUOTE_PER_PAPER, SYSTEM_PROMPT_QUOTE_CLUSTER, PROMPT_ASSEMBLE_SUMMARY
 from scholarqa.models import GeneratedSection, GeneratedReportData, TaskResult, ToolRequest, CitationSrc
@@ -40,7 +40,7 @@ class ScholarQA:
             # Required for webapp since a new process is created for each request, for library task_id can be None initially and assigned for each request as below
             paper_finder: PaperFinder,
             task_id: str = None,
-            llm_model: str = CLAUDE_4_SONNET,
+            llm_model: str = CLAUDE_46_SONNET,
             multi_step_pipeline: MultiStepQAPipeline = None,
             state_mgr: AbsStateMgrClient = None,
             logs_config: LogsConfig = None,
@@ -58,7 +58,7 @@ class ScholarQA:
         self.task_id = task_id
         self.paper_finder = paper_finder
         self.llm_model = llm_model
-        fallback_llm = kwargs.get("fallback_llm", f"{GPT_5_CHAT},{CLAUDE_37_SONNET}")
+        fallback_llm = kwargs.get("fallback_llm", GPT_5_CHAT)
         self.validate = kwargs.get("validate", "OPENAI_API_KEY" in os.environ)
         if not self.validate:
             logger.warning("Validation of the query for harmful content is turned off")
