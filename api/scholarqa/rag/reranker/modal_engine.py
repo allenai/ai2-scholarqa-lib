@@ -32,6 +32,7 @@ class ModalEngine:
         # Skiff secrets
         modal_token = os.getenv("MODAL_TOKEN")
         modal_token_secret = os.getenv("MODAL_TOKEN_SECRET")
+        self.has_credentials = bool(modal_token and modal_token_secret)
         self.modal_client = modal.Client.from_credentials(modal_token, modal_token_secret)
         self.model_id = model_id
         self.gen_options = {"max_tokens": 1024, "temperature": 0.7, "logprobs": 2,
@@ -42,6 +43,11 @@ class ModalEngine:
             self,
             **opt_kwargs,
     ) -> Tuple[modal.Function, Optional[Dict[str, Any]]]:
+        if not self.has_credentials:
+            raise ValueError(
+                "MODAL_TOKEN and MODAL_TOKEN_SECRET must both be set to use a model deployed on Modal. "
+                "To run without the Modal reranker, remove reranker_args from the run config."
+            )
         if opt_kwargs:
             opts = {**self.gen_options, **opt_kwargs} if self.gen_options else {**opt_kwargs}
         else:
